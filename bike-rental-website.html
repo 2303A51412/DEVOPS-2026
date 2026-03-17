@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PedalCo — City Bike Rentals</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Nunito:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --terra:#d4521a;
+  --terra-dark:#b03f0e;
+  --terra-light:#f07848;
+  --sage:#4a7c59;
+  --sage-light:#6aab7e;
+  --cream:#fdf6ee;
+  --cream2:#f5ead8;
+  --sand:#e8d5b7;
+  --ink:#1a1208;
+  --muted:#7a6a54;
+  --white:#ffffff;
+  --border:#e2d0bb;
+  --yellow:#f5c842;
+  --red:#e03e3e;
+  --green:#2e9e5b;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--cream2)}
+::-webkit-scrollbar-thumb{background:var(--terra);border-radius:4px}
+
+/* ══════════ NAVBAR ══════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:600;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 5%;height:70px;
+  background:rgba(253,246,238,0.95);
+  backdrop-filter:blur(12px);
+  border-bottom:1.5px solid var(--border);
+  transition:box-shadow .3s;
+}
+nav.scrolled{box-shadow:0 4px 24px rgba(26,18,8,.08)}
+
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-wheel{
+  width:38px;height:38px;border-radius:50%;
+  border:3px solid var(--terra);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  position:relative;
+  animation:spin 8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo-wheel:hover{animation-play-state:paused}
+.logo-name{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:900;font-size:1.5rem;
+  color:var(--ink);letter-spacing:-0.5px;
+}
+.logo-name span{color:var(--terra)}
+
+.nav-links{display:flex;gap:2rem;list-style:none;align-items:center}
+.nav-links a{
+  font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:500;font-size:.9rem;
+  color:var(--muted);text-decoration:none;
+  transition:color .2s;
+  position:relative;padding-bottom:2px;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;
+  height:2px;background:var(--terra);border-radius:2px;
+  transform:scaleX(0);transform-origin:center;transition:transform .25s;
+}
+.nav-links a:hover{color:var(--terra)}
+.nav-links a:hover::after{transform:scaleX(1)}
+
+.nav-right{display:flex;align-items:center;gap:10px}
+
+.btn-ghost{
+  padding:8px 20px;border:1.5px solid var(--terra);
+  background:transparent;color:var(--terra);
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:.85rem;
+  border-radius:30px;cursor:pointer;transition:all .2s;
+}
+.btn-ghost:hover{background:var(--terra);color:#fff}
+.btn-fill{
+  padding:9px 22px;border:none;background:var(--terra);
+  color:#fff;font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:.85rem;
+  border-radius:30px;cursor:pointer;transition:all .2s;
+}
+.btn-fill:hover{background:var(--terra-dark);transform:translateY(-1px)}
+
+#nav-out{display:flex;gap:10px}
+#nav-in{display:none;align-items:center;gap:10px}
+.user-badge{
+  display:flex;align-items:center;gap:8px;
+  background:var(--cream2);border:1.5px solid var(--border);
+  border-radius:30px;padding:5px 16px 5px 6px;
+}
+.user-av{
+  width:30px;height:30px;border-radius:50%;
+  background:var(--terra);color:#fff;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;font-size:.8rem;
+  display:flex;align-items:center;justify-content:center;
+}
+.user-nm{font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:.85rem;color:var(--ink)}
+.btn-logout{
+  background:transparent;border:1.5px solid var(--border);
+  color:var(--muted);font-family:'Cabinet Grotesk',sans-serif;
+  font-size:.8rem;font-weight:600;cursor:pointer;
+  padding:7px 14px;border-radius:30px;transition:all .2s;
+}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+.hamburger span{display:block;width:22px;height:2px;background:var(--ink);border-radius:2px;transition:.3s}
+
+/* ══════════ MODALS ══════════ */
+.overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(26,18,8,.55);z-index:900;
+  align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.overlay.open{display:flex}
+.modal{
+  background:var(--white);border-radius:20px;
+  padding:44px 40px;width:100%;max-width:420px;
+  position:relative;animation:popIn .3s ease;
+  border:1px solid var(--border);
+}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.modal-close{
+  position:absolute;top:16px;right:16px;
+  background:var(--cream2);border:none;border-radius:50%;
+  width:30px;height:30px;cursor:pointer;font-size:14px;
+  display:flex;align-items:center;justify-content:center;color:var(--muted);
+  transition:all .2s;
+}
+.modal-close:hover{background:var(--sand);color:var(--ink)}
+.modal h2{
+  font-family:'Playfair Display',serif;font-weight:900;
+  font-size:1.8rem;color:var(--ink);margin-bottom:4px;
+}
+.modal-sub{color:var(--muted);font-size:.88rem;margin-bottom:26px}
+.field{margin-bottom:16px}
+.field label{
+  display:block;font-family:'Cabinet Grotesk',sans-serif;
+  font-size:.75rem;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;color:var(--muted);margin-bottom:6px;
+}
+.field input,.field select{
+  width:100%;padding:11px 14px;
+  border:1.5px solid var(--border);border-radius:10px;
+  background:var(--cream);font-family:'Nunito',sans-serif;font-size:.9rem;
+  color:var(--ink);outline:none;transition:border-color .2s;
+}
+.field input:focus,.field select:focus{border-color:var(--terra)}
+.field .err{color:var(--red);font-size:.75rem;margin-top:5px;display:none}
+.modal-submit{
+  width:100%;padding:13px;background:var(--terra);color:#fff;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;font-size:1rem;
+  border:none;border-radius:10px;cursor:pointer;margin-top:6px;
+  transition:background .2s;
+}
+.modal-submit:hover{background:var(--terra-dark)}
+.modal-foot{text-align:center;margin-top:14px;font-size:.82rem;color:var(--muted)}
+.modal-foot a{color:var(--terra);cursor:pointer;font-weight:700;text-decoration:none}
+.modal-foot a:hover{text-decoration:underline}
+
+/* Booking Modal wider */
+#m-book .modal{max-width:520px}
+
+/* ══════════ HERO ══════════ */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  padding:90px 5% 60px;
+  background:var(--ink);
+  position:relative;overflow:hidden;
+}
+/* Big decorative circle */
+.hero::before{
+  content:'';position:absolute;
+  width:700px;height:700px;border-radius:50%;
+  background:var(--terra);
+  right:-120px;top:50%;transform:translateY(-50%);
+  opacity:.12;
+}
+.hero::after{
+  content:'';position:absolute;
+  width:400px;height:400px;border-radius:50%;
+  background:var(--yellow);
+  left:-80px;bottom:-100px;opacity:.08;
+}
+/* Dotted texture */
+.hero-dots{
+  position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(253,246,238,.06) 1px,transparent 1px);
+  background-size:32px 32px;pointer-events:none;
+}
+
+.hero-inner{
+  max-width:1200px;margin:0 auto;width:100%;
+  display:grid;grid-template-columns:1fr 1fr;gap:60px;
+  align-items:center;position:relative;z-index:1;
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(212,82,26,.15);border:1px solid rgba(212,82,26,.3);
+  border-radius:20px;padding:5px 14px;
+  font-family:'Cabinet Grotesk',sans-serif;font-size:.75rem;font-weight:700;
+  color:var(--terra-light);letter-spacing:1px;text-transform:uppercase;
+  margin-bottom:20px;
+}
+.hero-tag::before{content:'●';font-size:8px;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{
+  font-family:'Playfair Display',serif;font-weight:900;
+  font-size:clamp(2.8rem,5vw,4.5rem);
+  color:#fff;line-height:1.05;
+  letter-spacing:-1px;margin-bottom:20px;
+}
+.hero h1 em{
+  font-style:italic;color:var(--terra-light);
+  display:block;
+}
+.hero-desc{
+  color:rgba(253,246,238,.6);font-size:1rem;
+  line-height:1.75;max-width:480px;
+  margin-bottom:36px;font-weight:300;
+}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:50px}
+.hbtn-primary{
+  padding:15px 36px;background:var(--terra);color:#fff;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;font-size:1rem;
+  border:none;border-radius:40px;cursor:pointer;transition:all .25s;
+  text-decoration:none;display:inline-block;
+}
+.hbtn-primary:hover{background:var(--terra-light);transform:translateY(-2px);box-shadow:0 8px 24px rgba(212,82,26,.35)}
+.hbtn-secondary{
+  padding:15px 36px;background:transparent;color:#fff;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:1rem;
+  border:1.5px solid rgba(255,255,255,.25);border-radius:40px;
+  cursor:pointer;transition:all .25s;text-decoration:none;display:inline-block;
+}
+.hbtn-secondary:hover{border-color:rgba(255,255,255,.6)}
+.hero-stats{display:flex;gap:36px}
+.hstat{border-left:2px solid rgba(255,255,255,.1);padding-left:16px}
+.hstat-num{
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:900;
+  font-size:2rem;color:var(--yellow);
+}
+.hstat-lbl{font-size:.75rem;color:rgba(253,246,238,.45);letter-spacing:.5px;margin-top:2px}
+
+/* Hero right — bike showcase */
+.hero-visual{
+  display:flex;flex-direction:column;gap:16px;
+  align-items:center;
+}
+.bike-card-hero{
+  background:rgba(253,246,238,.06);
+  border:1px solid rgba(253,246,238,.12);
+  border-radius:20px;padding:28px;width:100%;
+  backdrop-filter:blur(8px);
+  transition:border-color .3s;
+}
+.bike-card-hero:hover{border-color:rgba(212,82,26,.4)}
+.bch-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.bch-icon{font-size:3rem}
+.bch-info h4{
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;
+  color:#fff;font-size:1rem;
+}
+.bch-info p{color:rgba(253,246,238,.5);font-size:.8rem;margin-top:2px}
+.bch-price{
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:900;
+  font-size:1.4rem;color:var(--yellow);
+  text-align:right;
+}
+.bch-price span{display:block;font-size:.7rem;color:rgba(253,246,238,.4);font-weight:400}
+.avail-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--sage-light);display:inline-block;
+  margin-right:5px;animation:glow 2s infinite;
+}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(106,171,126,.5)}50%{box-shadow:0 0 0 5px rgba(106,171,126,0)}}
+.avail-txt{font-size:.75rem;color:var(--sage-light);font-family:'Cabinet Grotesk',sans-serif;font-weight:700}
+
+/* ══════════ SECTION COMMON ══════════ */
+.sec{padding:100px 5%}
+.sec-inner{max-width:1200px;margin:0 auto}
+.sec-label{
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;
+  font-size:.72rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--terra);margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.sec-label::before{content:'';width:24px;height:2px;background:var(--terra);border-radius:2px}
+.sec-h{
+  font-family:'Playfair Display',serif;font-weight:900;
+  font-size:clamp(2rem,3.5vw,3rem);line-height:1.1;
+  letter-spacing:-.5px;color:var(--ink);margin-bottom:14px;
+}
+.sec-h em{color:var(--terra);font-style:italic}
+.sec-p{
+  color:var(--muted);font-size:.95rem;line-height:1.8;
+  max-width:560px;font-weight:300;margin-bottom:50px;
+}
+
+/* ══════════ HOW IT WORKS ══════════ */
+.how-sec{background:var(--cream)}
+.how-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.how-step{text-align:center;position:relative}
+.how-step:not(:last-child)::after{
+  content:'→';position:absolute;
+  top:30px;right:-14px;
+  font-size:1.2rem;color:var(--sand);
+}
+.step-circle{
+  width:64px;height:64px;border-radius:50%;
+  background:var(--terra);color:#fff;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:900;font-size:1.5rem;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 16px;
+  transition:transform .3s;
+}
+.how-step:hover .step-circle{transform:scale(1.1) rotate(5deg)}
+.step-icon{font-size:1.6rem;margin-bottom:8px}
+.step-title{
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;
+  font-size:.95rem;color:var(--ink);margin-bottom:6px;
+}
+.step-desc{color:var(--muted);font-size:.83rem;line-height:1.65;font-weight:300}
+
+/* ══════════ FLEET ══════════ */
+.fleet-sec{background:var(--cream2)}
+.fleet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.bike-card{
+  background:var(--white);border-radius:20px;
+  border:1.5px solid var(--border);overflow:hidden;
+  transition:transform .3s,box-shadow .3s,border-color .3s;
+}
+.bike-card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 16px 48px rgba(212,82,26,.12);
+  border-color:var(--terra);
+}
+.bc-image{
+  height:180px;display:flex;align-items:center;justify-content:center;
+  font-size:5rem;position:relative;overflow:hidden;
+}
+.bc-badge{
+  position:absolute;top:12px;right:12px;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;
+  font-size:.68rem;letter-spacing:1px;text-transform:uppercase;
+  padding:4px 10px;border-radius:20px;
+}
+.badge-pop{background:var(--terra);color:#fff}
+.badge-new{background:var(--sage);color:#fff}
+.badge-eco{background:var(--yellow);color:var(--ink)}
+.bc-body{padding:22px}
+.bc-name{
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:900;
+  font-size:1.05rem;color:var(--ink);margin-bottom:4px;
+}
+.bc-type{color:var(--muted);font-size:.8rem;margin-bottom:12px}
+.bc-features{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.feat{
+  background:var(--cream);border:1px solid var(--border);
+  border-radius:20px;padding:3px 10px;
+  font-size:.72rem;font-family:'Cabinet Grotesk',sans-serif;
+  font-weight:700;color:var(--muted);
+}
+.bc-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:14px;border-top:1px solid var(--border);
+}
+.bc-price{
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:900;
+  font-size:1.3rem;color:var(--terra);
+}
+.bc-price span{font-size:.75rem;color:var(--muted);font-weight:400}
+.bc-btn{
+  background:var(--terra);color:#fff;border:none;
+  padding:8px 18px;border-radius:20px;cursor:pointer;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:.8rem;
+  transition:all .2s;
+}
+.bc-btn:hover{background:var(--terra-dark)}
+
+/* ══════════ BOOKING SECTION ══════════ */
+.book-sec{
+  background:var(--ink);
+  position:relative;overflow:hidden;
+}
+.book-sec::before{
+  content:'';position:absolute;
+  width:600px;height:600px;border-radius:50%;
+  background:var(--terra);opacity:.07;
+  right:-150px;top:50%;transform:translateY(-50%);
+}
+.book-sec .sec-h{color:#fff}
+.book-sec .sec-p{color:rgba(253,246,238,.55)}
+.book-sec .sec-label{color:var(--terra-light)}
+.book-sec .sec-label::before{background:var(--terra-light)}
+
+.book-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.book-form-card{
+  background:rgba(253,246,238,.05);
+  border:1.5px solid rgba(253,246,238,.1);
+  border-radius:20px;padding:36px;
+  backdrop-filter:blur(8px);
+}
+.book-form-card .field label{color:rgba(253,246,238,.5)}
+.book-form-card .field input,
+.book-form-card .field select{
+  background:rgba(253,246,238,.06);
+  border-color:rgba(253,246,238,.15);color:#fff;
+}
+.book-form-card .field input::placeholder{color:rgba(253,246,238,.3)}
+.book-form-card .field input:focus,
+.book-form-card .field select:focus{border-color:var(--terra-light)}
+.book-form-card .field select option{background:var(--ink);color:#fff}
+
+.book-submit{
+  width:100%;padding:14px;background:var(--terra);color:#fff;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;font-size:1rem;
+  border:none;border-radius:10px;cursor:pointer;margin-top:8px;
+  transition:all .25s;
+}
+.book-submit:hover{background:var(--terra-light);transform:translateY(-1px)}
+
+.book-perks{display:flex;flex-direction:column;gap:20px}
+.perk{
+  display:flex;align-items:flex-start;gap:16px;
+  padding:22px;background:rgba(253,246,238,.04);
+  border:1px solid rgba(253,246,238,.08);border-radius:14px;
+  transition:border-color .3s;
+}
+.perk:hover{border-color:rgba(212,82,26,.3)}
+.perk-icon{
+  width:46px;height:46px;border-radius:12px;
+  background:rgba(212,82,26,.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+.perk-title{
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;
+  color:#fff;font-size:.95rem;margin-bottom:4px;
+}
+.perk-desc{color:rgba(253,246,238,.5);font-size:.83rem;line-height:1.6;font-weight:300}
+
+/* ══════════ PRICING ══════════ */
+.price-sec{background:var(--cream)}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.price-card{
+  background:var(--white);border:1.5px solid var(--border);
+  border-radius:20px;padding:32px;text-align:center;
+  position:relative;transition:transform .3s,box-shadow .3s;
+}
+.price-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(212,82,26,.1)}
+.price-card.featured{
+  background:var(--terra);border-color:var(--terra);
+  transform:scale(1.03);
+}
+.price-card.featured:hover{transform:scale(1.03) translateY(-4px)}
+.price-ribbon{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  background:var(--yellow);color:var(--ink);
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;font-size:.7rem;
+  letter-spacing:1px;text-transform:uppercase;
+  padding:4px 16px;border-radius:20px;
+}
+.price-name{
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;
+  font-size:.85rem;letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:16px;
+}
+.price-card.featured .price-name{color:rgba(255,255,255,.7)}
+.price-amt{
+  font-family:'Playfair Display',serif;font-weight:900;
+  font-size:3rem;line-height:1;margin-bottom:4px;
+}
+.price-card.featured .price-amt{color:#fff}
+.price-per{font-size:.8rem;color:var(--muted);margin-bottom:24px}
+.price-card.featured .price-per{color:rgba(255,255,255,.6)}
+.price-features{list-style:none;margin-bottom:28px;text-align:left}
+.price-features li{
+  font-size:.85rem;padding:7px 0;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;color:var(--muted);
+}
+.price-card.featured .price-features li{border-color:rgba(255,255,255,.15);color:rgba(255,255,255,.8)}
+.price-features li::before{content:'✓';color:var(--sage);font-weight:700}
+.price-card.featured .price-features li::before{color:var(--yellow)}
+.price-btn{
+  width:100%;padding:12px;border-radius:30px;cursor:pointer;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;font-size:.9rem;
+  transition:all .2s;border:2px solid var(--terra);
+  background:transparent;color:var(--terra);
+}
+.price-btn:hover{background:var(--terra);color:#fff}
+.price-card.featured .price-btn{
+  background:#fff;color:var(--terra);border-color:#fff;
+}
+.price-card.featured .price-btn:hover{background:var(--cream);border-color:var(--cream)}
+
+/* ══════════ REVIEWS ══════════ */
+.reviews-sec{background:var(--cream2)}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.review-card{
+  background:var(--white);border-radius:18px;
+  border:1.5px solid var(--border);padding:26px;
+  transition:transform .3s,box-shadow .3s;
+}
+.review-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(212,82,26,.08)}
+.stars{color:var(--yellow);font-size:1rem;margin-bottom:12px;letter-spacing:2px}
+.review-text{
+  color:var(--ink);font-size:.88rem;line-height:1.75;
+  font-style:italic;margin-bottom:18px;
+  font-family:'Playfair Display',serif;font-weight:400;
+}
+.reviewer{display:flex;align-items:center;gap:10px}
+.reviewer-av{
+  width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;
+  font-size:.85rem;color:#fff;flex-shrink:0;
+}
+.reviewer-name{font-family:'Cabinet Grotesk',sans-serif;font-weight:800;font-size:.85rem;color:var(--ink)}
+.reviewer-loc{font-size:.75rem;color:var(--muted)}
+
+/* ══════════ STATIONS MAP ══════════ */
+.stations-sec{background:var(--cream)}
+.stations-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.station-list{display:flex;flex-direction:column;gap:12px}
+.station-item{
+  display:flex;align-items:center;gap:14px;
+  background:var(--white);border:1.5px solid var(--border);
+  border-radius:14px;padding:16px 20px;
+  transition:border-color .3s,transform .2s;
+  cursor:pointer;
+}
+.station-item:hover{border-color:var(--terra);transform:translateX(4px)}
+.st-icon{
+  width:42px;height:42px;border-radius:10px;
+  background:var(--cream2);display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+.st-name{font-family:'Cabinet Grotesk',sans-serif;font-weight:800;font-size:.9rem;color:var(--ink)}
+.st-addr{font-size:.78rem;color:var(--muted);margin-top:2px}
+.st-count{
+  margin-left:auto;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:900;
+  font-size:1.1rem;color:var(--terra);
+}
+.st-count span{display:block;font-size:.65rem;color:var(--muted);font-weight:400;text-align:right}
+
+/* Fake map */
+.map-box{
+  background:linear-gradient(135deg,#d6e8d0,#c8dfc0);
+  border-radius:20px;height:460px;
+  border:2px solid var(--border);
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.map-box::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(74,124,89,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(74,124,89,.08) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.map-pin{
+  position:absolute;
+  width:28px;height:28px;border-radius:50% 50% 50% 0;
+  background:var(--terra);transform:rotate(-45deg);
+  box-shadow:0 4px 12px rgba(212,82,26,.4);
+  cursor:pointer;transition:transform .2s;
+}
+.map-pin::after{
+  content:'';position:absolute;
+  width:10px;height:10px;border-radius:50%;
+  background:#fff;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+}
+.map-pin:hover{transform:rotate(-45deg) scale(1.2)}
+.map-overlay{
+  background:rgba(253,246,238,.9);
+  border-radius:12px;padding:12px 16px;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:700;
+  font-size:.8rem;color:var(--ink);
+  box-shadow:0 4px 16px rgba(0,0,0,.12);
+}
+
+/* ══════════ FAQ ══════════ */
+.faq-sec{background:var(--cream2)}
+.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:900px}
+.faq-item{
+  background:var(--white);border:1.5px solid var(--border);
+  border-radius:14px;overflow:hidden;
+  transition:border-color .3s;
+}
+.faq-item:hover{border-color:var(--terra)}
+.faq-q{
+  padding:18px 22px;cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;
+  font-size:.9rem;color:var(--ink);
+  user-select:none;
+}
+.faq-q .arrow{
+  width:24px;height:24px;border-radius:50%;
+  background:var(--cream2);display:flex;align-items:center;justify-content:center;
+  font-size:12px;transition:all .3s;flex-shrink:0;
+}
+.faq-item.open .faq-q .arrow{background:var(--terra);color:#fff;transform:rotate(180deg)}
+.faq-a{
+  max-height:0;overflow:hidden;
+  transition:max-height .35s ease,padding .35s;
+  font-size:.85rem;color:var(--muted);line-height:1.75;font-weight:300;
+}
+.faq-item.open .faq-a{max-height:200px;padding:0 22px 18px}
+
+/* ══════════ FOOTER ══════════ */
+footer{
+  background:var(--ink);padding:70px 5% 30px;
+}
+.foot-top{
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:50px;
+  padding-bottom:50px;border-bottom:1px solid rgba(253,246,238,.08);
+}
+.foot-logo-name{
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:900;
+  font-size:1.4rem;color:#fff;margin-bottom:12px;
+}
+.foot-logo-name span{color:var(--terra)}
+.foot-desc{color:rgba(253,246,238,.4);font-size:.83rem;line-height:1.7;max-width:260px;font-weight:300;margin-bottom:20px}
+.social-row{display:flex;gap:10px}
+.social-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(253,246,238,.06);border:1px solid rgba(253,246,238,.1);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  text-decoration:none;transition:all .2s;cursor:pointer;
+}
+.social-btn:hover{background:var(--terra);border-color:var(--terra)}
+.foot-col h5{
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:800;
+  font-size:.8rem;letter-spacing:1.5px;text-transform:uppercase;
+  color:rgba(253,246,238,.5);margin-bottom:18px;
+}
+.foot-col a{
+  display:block;font-size:.83rem;color:rgba(253,246,238,.35);
+  text-decoration:none;margin-bottom:10px;cursor:pointer;
+  transition:color .2s;
+}
+.foot-col a:hover{color:var(--terra-light)}
+.foot-bottom{
+  max-width:1200px;margin:28px auto 0;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:.75rem;color:rgba(253,246,238,.25);
+}
+.foot-bottom span{color:var(--terra)}
+
+/* ══════════ TOAST ══════════ */
+.toast{
+  position:fixed;bottom:28px;right:28px;z-index:1000;
+  background:var(--ink);border:1.5px solid var(--border);
+  border-radius:14px;padding:14px 22px;
+  display:flex;align-items:center;gap:10px;
+  font-family:'Cabinet Grotesk',sans-serif;font-weight:700;font-size:.88rem;
+  color:#fff;max-width:300px;
+  transform:translateY(80px);opacity:0;
+  transition:all .4s cubic-bezier(.34,1.56,.64,1);
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-emoji{font-size:18px}
+
+/* ══════════ RESPONSIVE ══════════ */
+@media(max-width:1024px){
+  .hero-inner,.book-grid,.stations-grid{grid-template-columns:1fr}
+  .hero-visual{display:none}
+  .fleet-grid,.reviews-grid{grid-template-columns:1fr 1fr}
+  .price-grid{grid-template-columns:1fr}
+  .price-card.featured{transform:none}
+  .price-card.featured:hover{transform:translateY(-6px)}
+  .faq-grid{grid-template-columns:1fr}
+  .foot-top{grid-template-columns:1fr 1fr;gap:30px}
+  .how-steps{grid-template-columns:1fr 1fr;gap:20px}
+  .how-step:nth-child(2)::after,.how-step:nth-child(4)::after{display:none}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+}
+@media(max-width:600px){
+  .fleet-grid,.reviews-grid{grid-template-columns:1fr}
+  .foot-top{grid-template-columns:1fr}
+  .hero-stats{gap:20px}
+  .foot-bottom{flex-direction:column;gap:8px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav id="mainNav">
+  <a class="nav-logo" href="#">
+    <div class="logo-wheel">🚲</div>
+    <span class="logo-name">Pedal<span>Co</span></span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#fleet">Fleet</a></li>
+    <li><a href="#booking">Book Now</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#stations">Stations</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+  </ul>
+
+  <div class="nav-right">
+    <div id="nav-out">
+      <button class="btn-ghost" onclick="openModal('login')">Sign In</button>
+      <button class="btn-fill" onclick="openModal('register')">Register</button>
+    </div>
+    <div id="nav-in">
+      <div class="user-badge">
+        <div class="user-av" id="nav-av">U</div>
+        <span class="user-nm" id="nav-nm">Rider</span>
+      </div>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+
+  <button class="hamburger" id="hburg">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ══════════ LOGIN MODAL ══════════ -->
+<div class="overlay" id="m-login">
+  <div style="position:absolute;inset:0" onclick="closeModals()"></div>
+  <div class="modal">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h2>Welcome back 👋</h2>
+    <p class="modal-sub">Sign in to manage your rentals and bookings.</p>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="l-email" placeholder="rider@example.com"/>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="l-pass" placeholder="••••••••"/>
+      <div class="err" id="l-err">Incorrect email or password.</div>
+    </div>
+    <button class="modal-submit" onclick="doLogin()">Sign In</button>
+    <div class="modal-foot">New rider? <a onclick="openModal('register')">Create account</a></div>
+  </div>
+</div>
+
+<!-- ══════════ REGISTER MODAL ══════════ -->
+<div class="overlay" id="m-register">
+  <div style="position:absolute;inset:0" onclick="closeModals()"></div>
+  <div class="modal">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h2>Join PedalCo 🚲</h2>
+    <p class="modal-sub">Start riding in under 2 minutes. Free to join.</p>
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" id="r-name" placeholder="Your name"/>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="r-email" placeholder="rider@example.com"/>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="r-pass" placeholder="Min 6 characters"/>
+      <div class="err" id="r-err">Please fill all fields correctly.</div>
+    </div>
+    <button class="modal-submit" onclick="doRegister()">Create Account</button>
+    <div class="modal-foot">Already a rider? <a onclick="openModal('login')">Sign in</a></div>
+  </div>
+</div>
+
+<!-- ══════════ BOOKING MODAL ══════════ -->
+<div class="overlay" id="m-book">
+  <div style="position:absolute;inset:0" onclick="closeModals()"></div>
+  <div class="modal" style="max-width:500px">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h2>Book a Bike 🗓️</h2>
+    <p class="modal-sub">Reserve your ride — takes 30 seconds.</p>
+    <div class="field">
+      <label>Bike Type</label>
+      <select id="bk-type">
+        <option>City Cruiser</option>
+        <option>Mountain Explorer</option>
+        <option>Electric Glide</option>
+        <option>Cargo Family</option>
+        <option>Speed Road</option>
+        <option>Kids Fun Bike</option>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="field">
+        <label>Pickup Date</label>
+        <input type="date" id="bk-date"/>
+      </div>
+      <div class="field">
+        <label>Duration</label>
+        <select id="bk-dur">
+          <option>1 Hour</option>
+          <option>Half Day (4hrs)</option>
+          <option>Full Day</option>
+          <option>Weekend (2 days)</option>
+          <option>Weekly</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Pickup Station</label>
+      <select id="bk-station">
+        <option>Central Park — Station A</option>
+        <option>Riverside Promenade</option>
+        <option>Old Town Square</option>
+        <option>University Campus</option>
+        <option>Harbour Front</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Your Name</label>
+      <input type="text" id="bk-name" placeholder="Full name"/>
+    </div>
+    <div class="field">
+      <label>Phone Number</label>
+      <input type="tel" id="bk-phone" placeholder="+91 XXXXX XXXXX"/>
+      <div class="err" id="bk-err">Please fill in all fields.</div>
+    </div>
+    <button class="modal-submit" onclick="doBooking()">Confirm Booking</button>
+  </div>
+</div>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero">
+  <div class="hero-dots"></div>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-tag">Available Now · 6 Stations Open</div>
+      <h1>Explore the City<br/><em>on Two Wheels.</em></h1>
+      <p class="hero-desc">Rent a bike in seconds, ride anywhere. PedalCo offers premium bicycles across the city — from sleek city cruisers to powerful e-bikes. No fuss, just freedom.</p>
+      <div class="hero-btns">
+        <button class="hbtn-primary" onclick="openModal('book')">Book a Bike Now</button>
+        <a class="hbtn-secondary" href="#fleet">See Our Fleet</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat">
+          <div class="hstat-num">500+</div>
+          <div class="hstat-lbl">Bikes Available</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-num">6</div>
+          <div class="hstat-lbl">City Stations</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-num">12k+</div>
+          <div class="hstat-lbl">Happy Riders</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="bike-card-hero">
+        <div class="bch-row">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div class="bch-icon">🚴</div>
+            <div class="bch-info">
+              <h4>Electric Glide Pro</h4>
+              <p>Pedal-assist · 60km range</p>
+              <div style="margin-top:6px"><span class="avail-dot"></span><span class="avail-txt">8 bikes available</span></div>
+            </div>
+          </div>
+          <div class="bch-price">₹299<span>/ hour</span></div>
+        </div>
+      </div>
+      <div class="bike-card-hero" style="background:rgba(212,82,26,.12);border-color:rgba(212,82,26,.3)">
+        <div class="bch-row">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div class="bch-icon">🚵</div>
+            <div class="bch-info">
+              <h4>Mountain Explorer</h4>
+              <p>21-speed · Disc brakes</p>
+              <div style="margin-top:6px"><span class="avail-dot"></span><span class="avail-txt">12 bikes available</span></div>
+            </div>
+          </div>
+          <div class="bch-price">₹199<span>/ hour</span></div>
+        </div>
+      </div>
+      <div class="bike-card-hero">
+        <div class="bch-row">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div class="bch-icon">🛵</div>
+            <div class="bch-info">
+              <h4>City Cruiser</h4>
+              <p>7-speed · Comfort seat</p>
+              <div style="margin-top:6px"><span class="avail-dot"></span><span class="avail-txt">20 bikes available</span></div>
+            </div>
+          </div>
+          <div class="bch-price">₹99<span>/ hour</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ HOW IT WORKS ══════════ -->
+<section class="sec how-sec" id="how">
+  <div class="sec-inner">
+    <div class="sec-label">How It Works</div>
+    <h2 class="sec-h">Riding in 4 <em>Simple Steps</em></h2>
+    <p class="sec-p">No complicated sign-ups. No surprise fees. Just pick, ride, and return — it really is that simple.</p>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="step-icon">📱</div>
+        <div class="step-circle">1</div>
+        <div class="step-title">Choose Your Bike</div>
+        <p class="step-desc">Browse our fleet online or walk into any PedalCo station. Pick the bike that suits your ride — city, trail, or electric.</p>
+      </div>
+      <div class="how-step">
+        <div class="step-icon">📅</div>
+        <div class="step-circle">2</div>
+        <div class="step-title">Book & Pay</div>
+        <p class="step-desc">Select your date, duration, and nearest pickup station. Secure your booking in seconds with any payment method.</p>
+      </div>
+      <div class="how-step">
+        <div class="step-icon">🗝️</div>
+        <div class="step-circle">3</div>
+        <div class="step-title">Pick Up & Ride</div>
+        <p class="step-desc">Show your booking confirmation at the station. We'll hand you a fully serviced bike with helmet and lock included.</p>
+      </div>
+      <div class="how-step">
+        <div class="step-icon">🏁</div>
+        <div class="step-circle">4</div>
+        <div class="step-title">Return Anywhere</div>
+        <p class="step-desc">Drop the bike at any PedalCo station in the city when you're done. We'll handle the rest — no fuss, no penalties.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FLEET ══════════ -->
+<section class="sec fleet-sec" id="fleet">
+  <div class="sec-inner">
+    <div class="sec-label">Our Fleet</div>
+    <h2 class="sec-h">A Bike for <em>Every Rider</em></h2>
+    <p class="sec-p">From beginner-friendly cruisers to performance road bikes — every PedalCo bike is serviced daily, fully equipped, and ready to roll.</p>
+    <div class="fleet-grid">
+
+      <div class="bike-card">
+        <div class="bc-image" style="background:linear-gradient(135deg,#fde8d8,#f5c9a8)">
+          🚴‍♀️
+          <div class="bc-badge badge-pop">Most Popular</div>
+        </div>
+        <div class="bc-body">
+          <div class="bc-name">City Cruiser</div>
+          <div class="bc-type">Urban · Comfort</div>
+          <div class="bc-features">
+            <span class="feat">7-speed</span><span class="feat">Basket</span>
+            <span class="feat">Bell</span><span class="feat">Mudguards</span>
+          </div>
+          <p style="color:var(--muted);font-size:.82rem;line-height:1.65;margin-bottom:14px;font-weight:300">Perfect for city sightseeing and casual rides along the promenade. Upright posture, soft saddle, smooth glide.</p>
+          <div class="bc-footer">
+            <div class="bc-price">₹99 <span>/ hour</span></div>
+            <button class="bc-btn" onclick="openModal('book')">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bike-card">
+        <div class="bc-image" style="background:linear-gradient(135deg,#d5e8d0,#b8d4b0)">
+          🚵
+          <div class="bc-badge badge-new">New Arrival</div>
+        </div>
+        <div class="bc-body">
+          <div class="bc-name">Mountain Explorer</div>
+          <div class="bc-type">Off-road · Adventure</div>
+          <div class="bc-features">
+            <span class="feat">21-speed</span><span class="feat">Disc Brakes</span>
+            <span class="feat">Front Suspension</span>
+          </div>
+          <p style="color:var(--muted);font-size:.82rem;line-height:1.65;margin-bottom:14px;font-weight:300">Built for trails, gravel paths, and weekend adventures. Grippy tyres and powerful brakes keep you confident on any terrain.</p>
+          <div class="bc-footer">
+            <div class="bc-price">₹199 <span>/ hour</span></div>
+            <button class="bc-btn" onclick="openModal('book')">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bike-card">
+        <div class="bc-image" style="background:linear-gradient(135deg,#e8e4d0,#d4cdb0)">
+          ⚡
+          <div class="bc-badge badge-eco">Eco Ride</div>
+        </div>
+        <div class="bc-body">
+          <div class="bc-name">Electric Glide</div>
+          <div class="bc-type">E-Bike · Pedal Assist</div>
+          <div class="bc-features">
+            <span class="feat">60km Range</span><span class="feat">LCD Display</span>
+            <span class="feat">USB Charging</span>
+          </div>
+          <p style="color:var(--muted);font-size:.82rem;line-height:1.65;margin-bottom:14px;font-weight:300">Effortless pedal-assist lets you go further without the sweat. Ideal for commutes, hills, and exploring without limits.</p>
+          <div class="bc-footer">
+            <div class="bc-price">₹299 <span>/ hour</span></div>
+            <button class="bc-btn" onclick="openModal('book')">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bike-card">
+        <div class="bc-image" style="background:linear-gradient(135deg,#f0dce8,#e0c0d4)">
+          🚲
+        </div>
+        <div class="bc-body">
+          <div class="bc-name">Cargo Family</div>
+          <div class="bc-type">Cargo · Family</div>
+          <div class="bc-features">
+            <span class="feat">Cargo Box</span><span class="feat">Child Seat</span>
+            <span class="feat">Low Step</span>
+          </div>
+          <p style="color:var(--muted);font-size:.82rem;line-height:1.65;margin-bottom:14px;font-weight:300">A family-sized bike with a front cargo box that fits groceries, picnic gear, or a small child. Built wide and sturdy.</p>
+          <div class="bc-footer">
+            <div class="bc-price">₹249 <span>/ hour</span></div>
+            <button class="bc-btn" onclick="openModal('book')">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bike-card">
+        <div class="bc-image" style="background:linear-gradient(135deg,#d8e8f0,#b8d0e4)">
+          🏎️
+        </div>
+        <div class="bc-body">
+          <div class="bc-name">Speed Road</div>
+          <div class="bc-type">Road · Performance</div>
+          <div class="bc-features">
+            <span class="feat">24-speed</span><span class="feat">Drop Bar</span>
+            <span class="feat">Carbon Fork</span>
+          </div>
+          <p style="color:var(--muted);font-size:.82rem;line-height:1.65;margin-bottom:14px;font-weight:300">For the serious cyclist. Lightweight frame, aerodynamic drop handlebars, and slick tyres built for speed on open roads.</p>
+          <div class="bc-footer">
+            <div class="bc-price">₹349 <span>/ hour</span></div>
+            <button class="bc-btn" onclick="openModal('book')">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bike-card">
+        <div class="bc-image" style="background:linear-gradient(135deg,#f8f0d0,#f0e0a8)">
+          🎠
+        </div>
+        <div class="bc-body">
+          <div class="bc-name">Kids Fun Bike</div>
+          <div class="bc-type">Kids · Ages 4–12</div>
+          <div class="bc-features">
+            <span class="feat">Training Wheels</span><span class="feat">Helmet</span>
+            <span class="feat">Safety Flags</span>
+          </div>
+          <p style="color:var(--muted);font-size:.82rem;line-height:1.65;margin-bottom:14px;font-weight:300">Safe, colourful, and sized just right for little riders. Includes training wheels, a fitted helmet, and cheerful safety flags.</p>
+          <div class="bc-footer">
+            <div class="bc-price">₹49 <span>/ hour</span></div>
+            <button class="bc-btn" onclick="openModal('book')">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ BOOKING SECTION ══════════ -->
+<section class="sec book-sec" id="booking">
+  <div class="sec-inner">
+    <div class="book-grid">
+      <div>
+        <div class="sec-label">Quick Booking</div>
+        <h2 class="sec-h">Reserve Your <em>Ride Today</em></h2>
+        <p class="sec-p">Fill in the form in 60 seconds and your bike will be waiting for you. Modify or cancel anytime — no hidden fees.</p>
+        <div class="book-perks">
+          <div class="perk">
+            <div class="perk-icon">🔧</div>
+            <div>
+              <div class="perk-title">Daily Serviced Bikes</div>
+              <p class="perk-desc">Every bike is checked, cleaned, and tuned before your pickup — brakes, gears, tyres. Zero surprises on the road.</p>
+            </div>
+          </div>
+          <div class="perk">
+            <div class="perk-icon">🛡️</div>
+            <div>
+              <div class="perk-title">Insurance Included</div>
+              <p class="perk-desc">All rentals include basic theft and accidental damage cover. Ride with confidence, not anxiety.</p>
+            </div>
+          </div>
+          <div class="perk">
+            <div class="perk-icon">📍</div>
+            <div>
+              <div class="perk-title">Return at Any Station</div>
+              <p class="perk-desc">Drop your bike at any of our 6 city stations — not just where you picked it up. Maximum flexibility for your itinerary.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="book-form-card">
+        <div class="field">
+          <label>Bike Type</label>
+          <select>
+            <option>City Cruiser — ₹99/hr</option>
+            <option>Mountain Explorer — ₹199/hr</option>
+            <option>Electric Glide — ₹299/hr</option>
+            <option>Cargo Family — ₹249/hr</option>
+            <option>Speed Road — ₹349/hr</option>
+            <option>Kids Fun Bike — ₹49/hr</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="field">
+            <label>Pickup Date</label>
+            <input type="date"/>
+          </div>
+          <div class="field">
+            <label>Duration</label>
+            <select>
+              <option>1 Hour</option>
+              <option>Half Day</option>
+              <option>Full Day</option>
+              <option>Weekend</option>
+              <option>Weekly</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Pickup Station</label>
+          <select>
+            <option>Central Park — Station A</option>
+            <option>Riverside Promenade</option>
+            <option>Old Town Square</option>
+            <option>University Campus</option>
+            <option>Harbour Front</option>
+            <option>Tech District</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Your Name</label>
+          <input type="text" placeholder="Full name"/>
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input type="tel" placeholder="+91 XXXXX XXXXX"/>
+        </div>
+        <button class="book-submit" onclick="openModal('book')">Book This Bike →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PRICING ══════════ -->
+<section class="sec price-sec" id="pricing">
+  <div class="sec-inner">
+    <div class="sec-label">Pricing</div>
+    <h2 class="sec-h">Simple, <em>Transparent</em> Rates</h2>
+    <p class="sec-p">No hidden charges. No fuel costs. No parking fees. Just honest hourly and day rates that make every rupee count.</p>
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="price-name" style="color:var(--muted)">Casual Rider</div>
+        <div class="price-amt">₹99</div>
+        <div class="price-per">per hour · City Cruiser</div>
+        <ul class="price-features">
+          <li>City Cruiser bike</li>
+          <li>Helmet included</li>
+          <li>Free lock</li>
+          <li>1 station return</li>
+          <li>Basic insurance</li>
+        </ul>
+        <button class="price-btn" onclick="openModal('book')">Get Started</button>
+      </div>
+
+      <div class="price-card featured">
+        <div class="price-ribbon">⭐ Best Value</div>
+        <div class="price-name">Day Explorer</div>
+        <div class="price-amt" style="color:#fff">₹599</div>
+        <div class="price-per">full day · any bike</div>
+        <ul class="price-features">
+          <li>Any bike of your choice</li>
+          <li>Helmet + gloves</li>
+          <li>Repair kit included</li>
+          <li>Return any station</li>
+          <li>Full insurance cover</li>
+          <li>Route map & guide</li>
+        </ul>
+        <button class="price-btn" onclick="openModal('book')">Book Full Day</button>
+      </div>
+
+      <div class="price-card">
+        <div class="price-name" style="color:var(--muted)">Weekly Pass</div>
+        <div class="price-amt">₹2499</div>
+        <div class="price-per">7 days · unlimited rides</div>
+        <ul class="price-features">
+          <li>Unlimited daily rides</li>
+          <li>Premium bike access</li>
+          <li>Priority booking</li>
+          <li>Return any station</li>
+          <li>Full insurance cover</li>
+          <li>Free accessory kit</li>
+        </ul>
+        <button class="price-btn" onclick="openModal('book')">Get Weekly Pass</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ STATIONS ══════════ -->
+<section class="sec stations-sec" id="stations">
+  <div class="sec-inner">
+    <div class="sec-label">Pickup Stations</div>
+    <h2 class="sec-h">6 Stations Across <em>the City</em></h2>
+    <p class="sec-p">Strategically located near transit hubs, parks, and popular districts — there's always a PedalCo station within walking distance.</p>
+    <div class="stations-grid">
+      <div class="station-list">
+        <div class="station-item">
+          <div class="st-icon">🌳</div>
+          <div>
+            <div class="st-name">Central Park</div>
+            <div class="st-addr">Station A · North Entrance</div>
+          </div>
+          <div class="st-count">42<span>bikes</span></div>
+        </div>
+        <div class="station-item">
+          <div class="st-icon">🌊</div>
+          <div>
+            <div class="st-name">Riverside Promenade</div>
+            <div class="st-addr">Near Ferry Terminal</div>
+          </div>
+          <div class="st-count">35<span>bikes</span></div>
+        </div>
+        <div class="station-item">
+          <div class="st-icon">🏛️</div>
+          <div>
+            <div class="st-name">Old Town Square</div>
+            <div class="st-addr">Heritage District</div>
+          </div>
+          <div class="st-count">28<span>bikes</span></div>
+        </div>
+        <div class="station-item">
+          <div class="st-icon">🎓</div>
+          <div>
+            <div class="st-name">University Campus</div>
+            <div class="st-addr">Main Gate · South Road</div>
+          </div>
+          <div class="st-count">50<span>bikes</span></div>
+        </div>
+        <div class="station-item">
+          <div class="st-icon">⚓</div>
+          <div>
+            <div class="st-name">Harbour Front</div>
+            <div class="st-addr">Pier 7 · Marina Walk</div>
+          </div>
+          <div class="st-count">22<span>bikes</span></div>
+        </div>
+        <div class="station-item">
+          <div class="st-icon">💼</div>
+          <div>
+            <div class="st-name">Tech District</div>
+            <div class="st-addr">Startup Hub · Block C</div>
+          </div>
+          <div class="st-count">38<span>bikes</span></div>
+        </div>
+      </div>
+
+      <div class="map-box">
+        <!-- Fake interactive map -->
+        <div class="map-pin" style="top:22%;left:45%"></div>
+        <div class="map-pin" style="top:55%;left:30%;background:var(--sage)"></div>
+        <div class="map-pin" style="top:40%;left:60%"></div>
+        <div class="map-pin" style="top:65%;left:55%;background:var(--sage)"></div>
+        <div class="map-pin" style="top:30%;left:25%"></div>
+        <div class="map-pin" style="top:72%;left:40%;background:var(--sage)"></div>
+        <div class="map-overlay">🗺️ 6 PedalCo Stations · City Map</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ REVIEWS ══════════ -->
+<section class="sec reviews-sec" id="reviews">
+  <div class="sec-inner">
+    <div class="sec-label">Customer Reviews</div>
+    <h2 class="sec-h">Real Riders, <em>Real Stories</em></h2>
+    <p class="sec-p">Don't take our word for it. Here's what 12,000+ happy cyclists have to say about their PedalCo experience.</p>
+    <div class="reviews-grid">
+
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <div class="review-text">"Rented the Electric Glide for a full day. Completely effortless — I covered 40km without breaking a sweat. The bike was in perfect condition and the return process at a different station was completely seamless."</div>
+        <div class="reviewer">
+          <div class="reviewer-av" style="background:#d4521a">AK</div>
+          <div>
+            <div class="reviewer-name">Arjun Kumar</div>
+            <div class="reviewer-loc">📍 Nanjing — Day Trip</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <div class="review-text">"Booked online in literally 90 seconds. The bike was waiting for me at the station, helmet and lock already attached. Best ₹599 I've spent this year — the full-day pass is incredible value."</div>
+        <div class="reviewer">
+          <div class="reviewer-av" style="background:#4a7c59">PR</div>
+          <div>
+            <div class="reviewer-name">Priya Reddy</div>
+            <div class="reviewer-loc">📍 Old Town — Weekend Ride</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <div class="review-text">"Took the Mountain Explorer on the river trail and it was absolutely brilliant. Suspension handled the gravel perfectly. Staff at the Riverside station were super friendly and helpful."</div>
+        <div class="reviewer">
+          <div class="reviewer-av" style="background:#b03f0e">MS</div>
+          <div>
+            <div class="reviewer-name">Mihail Stanescu</div>
+            <div class="reviewer-loc">📍 Riverside — Trail Ride</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="stars">★★★★☆</div>
+        <div class="review-text">"Rented two bikes for my kids and myself. The Kids Fun Bike with training wheels was perfect for my 6-year-old. She was riding confidently within minutes. Will definitely be back next weekend!"</div>
+        <div class="reviewer">
+          <div class="reviewer-av" style="background:#2e9e5b">LP</div>
+          <div>
+            <div class="reviewer-name">Lakshmi Pillai</div>
+            <div class="reviewer-loc">📍 Central Park — Family Outing</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <div class="review-text">"As a daily commuter, the Weekly Pass has changed my routine. Saves me ₹2000+ compared to rideshares and I arrive at work energised. The Tech District station is perfectly located near my office."</div>
+        <div class="reviewer">
+          <div class="reviewer-av" style="background:#7a3e9a">RV</div>
+          <div>
+            <div class="reviewer-name">Ravi Varma</div>
+            <div class="reviewer-loc">📍 Tech District — Weekly Commuter</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <div class="review-text">"Visiting from Tokyo and needed bikes for sightseeing. The City Cruiser was comfortable, the route map they gave us was brilliant, and being able to return at the Harbour made the whole day so easy."</div>
+        <div class="reviewer">
+          <div class="reviewer-av" style="background:#c8770e">YT</div>
+          <div>
+            <div class="reviewer-name">Yuki Tanaka</div>
+            <div class="reviewer-loc">📍 Harbour Front — Tourist Ride</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FAQ ══════════ -->
+<section class="sec" style="background:var(--cream)" id="faq">
+  <div class="sec-inner">
+    <div class="sec-label">FAQ</div>
+    <h2 class="sec-h">Questions? <em>We've Got Answers</em></h2>
+    <p class="sec-p">Everything you need to know before your first ride.</p>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Do I need an ID to rent? <span class="arrow">▼</span>
+        </div>
+        <div class="faq-a">Yes, we require a valid government-issued photo ID (Aadhaar, passport, or driving licence) at the time of pickup. This is just for verification — we don't keep copies.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          What if the bike breaks down mid-ride? <span class="arrow">▼</span>
+        </div>
+        <div class="faq-a">Call our roadside assistance number (included in your booking confirmation). We'll send a mechanic or a replacement bike within 45 minutes, depending on your location. You won't be charged for downtime.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Can I cancel or reschedule my booking? <span class="arrow">▼</span>
+        </div>
+        <div class="faq-a">Absolutely. You can cancel or reschedule up to 2 hours before your pickup time with a full refund. Cancellations within 2 hours receive a 50% credit voucher for future bookings.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Is a helmet always included? <span class="arrow">▼</span>
+        </div>
+        <div class="faq-a">Yes — every rental includes a complimentary helmet at no extra cost. For the Day Explorer and Weekly Pass, we also include gloves. Helmets are sanitised and replaced regularly.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Can I extend my rental duration? <span class="arrow">▼</span>
+        </div>
+        <div class="faq-a">Yes! Simply call or WhatsApp our support line before your booking expires and we'll extend it at the same rate, subject to bike availability at your current station.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">
+          Are the electric bikes difficult to ride? <span class="arrow">▼</span>
+        </div>
+        <div class="faq-a">Not at all. Our electric bikes are pedal-assist only — meaning the motor helps you pedal rather than replacing it. If you can ride a regular bike, you can ride our e-bikes. Station staff are always happy to give a quick demo.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="foot-top">
+    <div>
+      <div class="foot-logo-name">Pedal<span>Co</span></div>
+      <p class="foot-desc">Premium bike rentals across the city. Our mission is to make urban cycling accessible, enjoyable, and effortless for every rider.</p>
+      <div class="social-row">
+        <span class="social-btn">📘</span>
+        <span class="social-btn">📸</span>
+        <span class="social-btn">🐦</span>
+        <span class="social-btn">▶️</span>
+      </div>
+    </div>
+    <div class="foot-col">
+      <h5>Quick Links</h5>
+      <a href="#how">How It Works</a>
+      <a href="#fleet">Our Fleet</a>
+      <a href="#booking">Book a Bike</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#stations">Stations</a>
+    </div>
+    <div class="foot-col">
+      <h5>Support</h5>
+      <a>FAQs</a>
+      <a>Contact Us</a>
+      <a>Roadside Help</a>
+      <a>Cancellation Policy</a>
+      <a>Insurance Info</a>
+    </div>
+    <div class="foot-col">
+      <h5>Contact</h5>
+      <a>📞 +91 98765 43210</a>
+      <a>✉️ hello@pedalco.in</a>
+      <a>🕗 Open 7am – 9pm Daily</a>
+      <a>📍 6 City Stations</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2025 <span>PedalCo</span> · All Rights Reserved</span>
+    <span>Made with ❤️ for <span>city cyclists</span></span>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-emoji" id="t-emoji">✅</span>
+  <span id="t-msg">Done!</span>
+</div>
+
+<script>
+// ── Auth store ──
+const USERS = [{name:'Demo Rider',email:'demo@pedalco.in',pass:'demo123'}];
+let SESSION = null;
+
+function openModal(id){
+  closeModals();
+  document.getElementById('m-'+id).classList.add('open');
+  clearErrs();
+}
+function closeModals(){
+  document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open'));
+}
+function clearErrs(){
+  document.querySelectorAll('.err').forEach(e=>e.style.display='none');
+}
+
+function doLogin(){
+  const e=document.getElementById('l-email').value.trim();
+  const p=document.getElementById('l-pass').value;
+  const u=USERS.find(u=>u.email===e&&u.pass===p);
+  if(!u){document.getElementById('l-err').style.display='block';return;}
+  SESSION=u;closeModals();syncNav();toast('🎉','Welcome back, '+u.name.split(' ')[0]+'!');
+}
+function doRegister(){
+  const n=document.getElementById('r-name').value.trim();
+  const e=document.getElementById('r-email').value.trim();
+  const p=document.getElementById('r-pass').value;
+  if(!n||!e||p.length<6){document.getElementById('r-err').style.display='block';return;}
+  if(USERS.find(u=>u.email===e)){
+    const el=document.getElementById('r-err');
+    el.textContent='Email already registered.';el.style.display='block';return;
+  }
+  USERS.push({name:n,email:e,pass:p});
+  SESSION={name:n,email:e};closeModals();syncNav();
+  toast('🚲','Account created! Welcome, '+n.split(' ')[0]+'!');
+}
+function doBooking(){
+  const name=document.getElementById('bk-name').value.trim();
+  const phone=document.getElementById('bk-phone').value.trim();
+  if(!name||!phone){document.getElementById('bk-err').style.display='block';return;}
+  closeModals();
+  toast('✅','Booking confirmed! Check your phone for details.');
+}
+function logout(){
+  SESSION=null;syncNav();toast('👋','Signed out. See you on the road!');
+}
+function syncNav(){
+  const out=document.getElementById('nav-out');
+  const inn=document.getElementById('nav-in');
+  if(SESSION){
+    out.style.display='none';inn.style.display='flex';
+    const init=SESSION.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    document.getElementById('nav-av').textContent=init;
+    document.getElementById('nav-nm').textContent=SESSION.name.split(' ')[0];
+  } else {
+    out.style.display='flex';inn.style.display='none';
+  }
+}
+
+function toast(emoji,msg){
+  document.getElementById('t-emoji').textContent=emoji;
+  document.getElementById('t-msg').textContent=msg;
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// FAQ toggle
+function toggleFaq(el){
+  const item=el.closest('.faq-item');
+  const isOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!isOpen)item.classList.add('open');
+}
+
+// Navbar scroll shadow
+window.addEventListener('scroll',()=>{
+  document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>40);
+});
+
+// Enter key
+document.getElementById('l-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('r-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doRegister()});
+
+// Set min date for booking inputs
+const today=new Date().toISOString().split('T')[0];
+document.querySelectorAll('input[type=date]').forEach(i=>i.min=today);
+</script>
+</body>
+</html>
